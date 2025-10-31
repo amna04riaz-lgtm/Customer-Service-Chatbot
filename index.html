@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Service Chatbot</title>
+</head>
+<body>
+    <h1>Customer service chatbot</h1>
+<form onsubmit="getAns(); return false;">
+ <label for="hello">Welcome:</label><br>
+ <input type="text" name="query" id="hello" placeholder="Type your queston here"/>
+
+<button type="submit">Send</button>
+</form>
+<div id="ans"> </div>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+    //Object
+    let mobileDetail={
+Name:"Iphone",
+Model: 11,
+RAM: "4GB",
+Camera:"12MP front camera",
+battery:"3110 mAh",
+LaunchDate: "September 2019",
+PriceCurrent: "Around 35,000 - 80,000, rupees ",
+Processor: "Apple A13 Bionic chip",
+Storage: "64GB, 128GB, 256GB",
+RAM: "4GB",
+}
+function getAns(){
+ const Query=document.querySelector("#hello").value
+console.log(Query);
+const div=document.querySelector("#ans");
+div.innerHTML="<p>Thinking... </p>"
+//Call API 
+const Res=axios.post(
+ "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+{
+    contents: [
+      {
+        parts: [
+          {
+            text: `You are an Apple customer service expert. Use this iPhone 11 data: ${JSON.stringify(mobileDetail)}. Answer customer questions professionally. Question: ${Query}.MY ROLE: I am an iPhone 11 specialist AI. I can only provide information about iPhone 11 features, specifications, pricing, and related queries.`
+
+          },
+        ],
+      },
+    ],
+},
+{
+headers:{
+    "Content-Type":"application/json",
+    "x-goog-api-key":"AIzaSyAXlrsGjKL9dNLAhhofbO2r9YKabo9bcEM"
+  },
+}
+);
+//Get data from API 
+Res
+.then((data)=>{
+    
+const answer=data.data.candidates[0].content.parts[0].text;
+    div.innerHTML=`<p>${answer}</p>`
+    console.log(data);
+})
+.catch((error)=>{
+    div.innerHTML=`<p> Sorry there was an error plz try again</p>`
+    console.log(error);
+});
+}
+</script>
+
+</body>
+</html>
